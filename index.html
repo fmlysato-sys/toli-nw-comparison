@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>東リ SHEET COLLECTION NW 2024-2027 床材比較シミュレーター</title>
+  <style>
+    :root {
+      --bg: #111317;
+      --surface: #1a1d24;
+      --surface-2: #222630;
+      --border: #2d3340;
+      --text: #eef1f6;
+      --muted: #98a2b3;
+      --accent: #e5a93c;
+      --accent-soft: rgba(229, 169, 60, 0.16);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(17, 19, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg button, .btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg button.active {
+      background: var(--accent);
+      color: #141414;
+    }
+    .btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn:hover, .seg button:not(.active):hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    main {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px 20px 36px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Single View */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1040px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .stage-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stage-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0b0c0e;
+      overflow: hidden;
+      user-select: none;
+    }
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .stage-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Sidebar Selector */
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 760px;
+      overflow-y: auto;
+    }
+    .swatch-preview-box {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .swatch-preview-box img {
+      width: 64px;
+      height: 64px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid rgba(255,255,255,0.15);
+      flex-shrink: 0;
+    }
+    .swatch-meta h3 {
+      margin: 0;
+      font-size: 14px;
+    }
+    .swatch-meta p {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .item-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .item-btn:hover {
+      border-color: #4b5568;
+    }
+    .item-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .item-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid rgba(255,255,255,0.14);
+      flex-shrink: 0;
+    }
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .item-code {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .item-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .star-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .star-btn.fav { color: var(--accent); }
+
+    /* Split Slider View */
+    .split-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+    .split-controls label {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .split-controls select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .split-container {
+      position: relative;
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0b0c0e;
+      cursor: ew-resize;
+      user-select: none;
+    }
+    .split-container img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .split-top-wrap {
+      position: absolute;
+      inset: 0;
+      clip-path: inset(0 50% 0 0);
+      pointer-events: none;
+    }
+    .split-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(0,0,0,0.8);
+      pointer-events: none;
+    }
+    .split-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #141414;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.6);
+      pointer-events: none;
+    }
+    .split-label {
+      position: absolute;
+      top: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(17, 19, 23, 0.78);
+      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 12px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .split-label.left { left: 12px; }
+    .split-label.right { right: 12px; }
+
+    /* Side-by-Side 2up */
+    .side-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 820px) {
+      .side-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+    }
+    .g-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.14s, border-color 0.14s;
+    }
+    .g-card:hover {
+      transform: translateY(-2px);
+      border-color: #4f596d;
+    }
+    .g-card.active {
+      border-color: var(--accent);
+    }
+    .g-thumb-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: #0b0c0e;
+    }
+    .g-thumb-wrap img.room {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .g-swatch-inset {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.85);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    }
+    .g-body {
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .g-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .g-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>東リ SHEET COLLECTION NW 2024-2027 床材比較シミュレーター</h1>
+      <p>全12品番（モルタルNW・ソイルドNW・マチュアNW 近似色）＋ 元画像 Before/After 比較</p>
+    </div>
+    <div class="toolbar">
+      <div class="seg" role="tablist" aria-label="表示モード">
+        <button id="modeSingle" class="active" onclick="setMode('single')">1枚切替ビュー</button>
+        <button id="modeSplit" onclick="setMode('split')">スライダー比較</button>
+        <button id="modeSide" onclick="setMode('side')">2画面並列比較</button>
+        <button id="modeGrid" onclick="setMode('grid')">全品番一覧</button>
+      </div>
+      <button id="btnFavOnly" class="btn" onclick="toggleFavFilter()">★ お気に入りのみ</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="filters">
+      <div class="chip-group" id="toneFilters">
+        <span style="font-size:12px;color:var(--muted);">トーン:</span>
+        <button class="chip active" data-tone="all" onclick="setTone('all')">すべて (13)</button>
+        <button class="chip" data-tone="dark" onclick="setTone('dark')">ダーク系 (4)</button>
+        <button class="chip" data-tone="medium" onclick="setTone('medium')">ミディアム／グレー系 (4)</button>
+        <button class="chip" data-tone="light" onclick="setTone('light')">ライト／ベージュ系 (4)</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">
+        ショートカット: <code>←</code><code>→</code> で切替 / <code>Space</code> 長押しで元画像比較
+      </div>
+    </div>
+
+    <!-- Single View -->
+    <section id="viewSingle" class="workspace">
+      <div class="stage-card">
+        <div class="stage-header">
+          <div class="stage-title">
+            <span id="singleCode">20FL803</span>
+            <span class="badge" id="singleSeries">フロアリューム モルタルNW</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn" id="btnCompareOriginal" onmousedown="showOriginalTemp(true)" onmouseup="showOriginalTemp(false)" onmouseleave="showOriginalTemp(false)" onclick="toggleOriginalLock()">元画像と比較</button>
+            <button class="btn" onclick="prevItem()">◀ 前へ</button>
+            <button class="btn" onclick="nextItem()">次へ ▶</button>
+          </div>
+        </div>
+        <div class="img-wrap">
+          <img id="singleImg" src="images/20FL803.jpg" alt="床材シミュレーション" />
+        </div>
+        <div class="stage-footer">
+          <span id="singleNote">ダークグレー・モルタル調／目地なし長尺シート（幅1,820mm × 厚2.0mm・NW仕様）</span>
+          <span id="singleSpec">規格: 2.0mm厚 × 1820mm巾 | 抗菌・抗ウイルス・ノーワックス</span>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="swatch-preview-box" id="swatchBox">
+          <img id="singleSwatch" src="swatches/20FL803.jpg" alt="公式素材画像" />
+          <div class="swatch-meta">
+            <h3 id="swatchTitle">20FL803 公式素材</h3>
+            <p id="swatchSub">東リ フロアリューム モルタルNW</p>
+          </div>
+        </div>
+        <div class="item-list" id="itemList"></div>
+      </aside>
+    </section>
+
+    <!-- Split Slider View -->
+    <section id="viewSplit" class="hidden">
+      <div class="split-controls">
+        <label>左側 (A):
+          <select id="splitLeftSelect" onchange="updateSplit()"></select>
+        </label>
+        <label>右側 (B):
+          <select id="splitRightSelect" onchange="updateSplit()"></select>
+        </label>
+        <button class="btn" onclick="swapSplit()">左右入替 ⇄</button>
+      </div>
+      <div class="split-container" id="splitContainer">
+        <img id="splitRightImg" src="images/20FL804.jpg" alt="Right" />
+        <div class="split-top-wrap" id="splitTopWrap">
+          <img id="splitLeftImg" src="images/20FL803.jpg" alt="Left" />
+        </div>
+        <div class="split-divider" id="splitDivider"></div>
+        <div class="split-handle" id="splitHandle">⇄</div>
+        <div class="split-label left" id="splitLeftLabel">20FL803</div>
+        <div class="split-label right" id="splitRightLabel">20FL804</div>
+      </div>
+    </section>
+
+    <!-- Side-by-Side 2up View -->
+    <section id="viewSide" class="hidden">
+      <div class="split-controls">
+        <label>左パネル:
+          <select id="sideLeftSelect" onchange="updateSide()"></select>
+        </label>
+        <label>右パネル:
+          <select id="sideRightSelect" onchange="updateSide()"></select>
+        </label>
+      </div>
+      <div class="side-grid">
+        <div class="stage-card">
+          <div class="stage-header">
+            <div class="stage-title"><span id="sideLeftTitle">20FL803</span></div>
+          </div>
+          <div class="img-wrap"><img id="sideLeftImg" src="images/20FL803.jpg" alt="Left" /></div>
+        </div>
+        <div class="stage-card">
+          <div class="stage-header">
+            <div class="stage-title"><span id="sideRightTitle">20FL804</span></div>
+          </div>
+          <div class="img-wrap"><img id="sideRightImg" src="images/20FL804.jpg" alt="Right" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid Gallery View -->
+    <section id="viewGrid" class="hidden">
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </section>
+  </main>
+
+  <script>
+    const ITEMS = [
+      {
+        code: "original",
+        name: "元画像（Before）",
+        series: "既存床（大判石目タイル）",
+        tone: "original",
+        img: "images/original.jpg",
+        swatch: "images/original.jpg",
+        note: "現状の目地ありダークスレート調大判タイル"
+      },
+      {
+        code: "20FL803",
+        name: "20FL803（基準：ダークグレー）",
+        series: "フロアリューム モルタルNW",
+        tone: "dark",
+        img: "images/20FL803.jpg",
+        swatch: "swatches/20FL803.jpg",
+        note: "引き締まったダークグレー・モルタル調（目地なし）"
+      },
+      {
+        code: "20FL623",
+        name: "20FL623（ソイルドNW ダーク）",
+        series: "フロアリューム ソイルドNW",
+        tone: "dark",
+        img: "images/20FL623.jpg",
+        swatch: "swatches/20FL623.jpg",
+        note: "練り混ぜた土のような有機的ムラのあるダークチャコール"
+      },
+      {
+        code: "FS4244",
+        name: "FS4244（コンクリート ダーク）",
+        series: "マチュアNW コンクリート",
+        tone: "dark",
+        img: "images/FS4244.jpg",
+        swatch: "swatches/FS4244.jpg",
+        note: "重厚でマットな深みのあるチャコールコンクリート"
+      },
+      {
+        code: "FS4259",
+        name: "FS4259（アストラットメタルブロック）",
+        series: "マチュアNW",
+        tone: "dark",
+        img: "images/FS4259.jpg",
+        swatch: "swatches/FS4259.jpg",
+        note: "酸化金属・石材風の濃色チャコールブラウン（細長いブロック意匠）"
+      },
+      {
+        code: "FS4242",
+        name: "FS4242（リアルモルタル ミディアムダーク）",
+        series: "マチュアNW リアルモルタル",
+        tone: "medium",
+        img: "images/FS4242.jpg",
+        swatch: "swatches/FS4242.jpg",
+        note: "20FL803より一段明るいコテ塗りモルタル調ミディアムグレー"
+      },
+      {
+        code: "FS4243",
+        name: "FS4243（コンクリート ミディアム）",
+        series: "マチュアNW コンクリート",
+        tone: "medium",
+        img: "images/FS4243.jpg",
+        swatch: "swatches/FS4243.jpg",
+        note: "無機質すぎないニュートラルなミディアムグレーコンクリート"
+      },
+      {
+        code: "20FL802",
+        name: "20FL802（モルタルNW グレー）",
+        series: "フロアリューム モルタルNW",
+        tone: "medium",
+        img: "images/20FL802.jpg",
+        swatch: "swatches/20FL802.jpg",
+        note: "20FL803と20FL804の中間に位置する標準モルタルグレー"
+      },
+      {
+        code: "FS4241",
+        name: "FS4241（リアルモルタル ウォームグレー）",
+        series: "マチュアNW リアルモルタル",
+        tone: "medium",
+        img: "images/FS4241.jpg",
+        swatch: "swatches/FS4241.jpg",
+        note: "やや温かみを含んだ柔らかなモルタルグレー"
+      },
+      {
+        code: "20FL622",
+        name: "20FL622（ソイルドNW グレージュ）",
+        series: "フロアリューム ソイルドNW",
+        tone: "light",
+        img: "images/20FL622.jpg",
+        swatch: "swatches/20FL622.jpg",
+        note: "落ち着いたグレージュ寄りのアースカラー・ソイルド調"
+      },
+      {
+        code: "20FL804",
+        name: "20FL804（基準：ベージュ）",
+        series: "フロアリューム モルタルNW",
+        tone: "light",
+        img: "images/20FL804.jpg",
+        swatch: "swatches/20FL804.jpg",
+        note: "店舗の木製テーブルと調和するウォームグレージュ／ベージュ系モルタル"
+      },
+      {
+        code: "20FL621",
+        name: "20FL621（ソイルドNW ライト）",
+        series: "フロアリューム ソイルドNW",
+        tone: "light",
+        img: "images/20FL621.jpg",
+        swatch: "swatches/20FL621.jpg",
+        note: "20FL804よりさらに明るく空間が広く見えるライトグレージュ"
+      },
+      {
+        code: "FS4269",
+        name: "FS4269（クラウドストーン）",
+        series: "マチュアNW クラウドストーン",
+        tone: "light",
+        img: "images/FS4269.jpg",
+        swatch: "swatches/FS4269.jpg",
+        note: "温かみのあるサンドベージュ〜トープ系の柔らかな石目調"
+      }
+    ];
+
+    let state = {
+      mode: "single",
+      tone: "all",
+      favOnly: false,
+      currentCode: "20FL804",
+      lockOriginal: false,
+      favs: new Set(JSON.parse(localStorage.getItem("toli_favs") || '["20FL803","20FL804"]'))
+    };
+
+    function filteredItems() {
+      return ITEMS.filter(it => {
+        if (state.favOnly && !state.favs.has(it.code) && it.code !== "original") return false;
+        if (state.tone !== "all" && it.tone !== state.tone && it.code !== "original") return false;
+        return true;
+      });
+    }
+
+    function saveFavs() {
+      localStorage.setItem("toli_favs", JSON.stringify([...state.favs]));
+    }
+
+    function toggleFav(code, ev) {
+      if (ev) ev.stopPropagation();
+      if (code === "original") return;
+      if (state.favs.has(code)) state.favs.delete(code);
+      else state.favs.add(code);
+      saveFavs();
+      renderAll();
+    }
+
+    function toggleFavFilter() {
+      state.favOnly = !state.favOnly;
+      document.getElementById("btnFavOnly").classList.toggle("active", state.favOnly);
+      renderAll();
+    }
+
+    function setTone(tone) {
+      state.tone = tone;
+      document.querySelectorAll("#toneFilters .chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.tone === tone);
+      });
+      renderAll();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      ["single", "split", "side", "grid"].forEach(m => {
+        document.getElementById("mode" + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle("active", m === mode);
+        document.getElementById("view" + m.charAt(0).toUpperCase() + m.slice(1)).classList.toggle("hidden", m !== mode);
+      });
+    }
+
+    function selectItem(code) {
+      state.currentCode = code;
+      state.lockOriginal = false;
+      document.getElementById("btnCompareOriginal").classList.remove("active");
+      renderSingle();
+      renderList();
+      renderGrid();
+    }
+
+    function getItem(code) {
+      return ITEMS.find(x => x.code === code) || ITEMS[1];
+    }
+
+    function renderSingle() {
+      const it = state.lockOriginal ? getItem("original") : getItem(state.currentCode);
+      document.getElementById("singleCode").textContent = it.code === "original" ? "元画像（Before）" : it.code;
+      document.getElementById("singleSeries").textContent = it.series;
+      document.getElementById("singleImg").src = it.img;
+      document.getElementById("singleNote").textContent = it.note;
+      document.getElementById("singleSwatch").src = it.swatch;
+      document.getElementById("swatchTitle").textContent = it.code === "original" ? "元画像" : `${it.code} 公式素材`;
+      document.getElementById("swatchSub").textContent = it.series;
+    }
+
+    function showOriginalTemp(on) {
+      if (state.lockOriginal) return;
+      const it = on ? getItem("original") : getItem(state.currentCode);
+      document.getElementById("singleImg").src = it.img;
+      document.getElementById("singleCode").textContent = on ? "元画像（Before）" : it.code;
+    }
+
+    function toggleOriginalLock() {
+      state.lockOriginal = !state.lockOriginal;
+      document.getElementById("btnCompareOriginal").classList.toggle("active", state.lockOriginal);
+      renderSingle();
+    }
+
+    function prevItem() {
+      const list = filteredItems().filter(x => x.code !== "original");
+      if (!list.length) return;
+      const idx = list.findIndex(x => x.code === state.currentCode);
+      const next = list[(idx - 1 + list.length) % list.length];
+      selectItem(next.code);
+    }
+
+    function nextItem() {
+      const list = filteredItems().filter(x => x.code !== "original");
+      if (!list.length) return;
+      const idx = list.findIndex(x => x.code === state.currentCode);
+      const next = list[(idx + 1) % list.length];
+      selectItem(next.code);
+    }
+
+    function renderList() {
+      const box = document.getElementById("itemList");
+      box.innerHTML = "";
+      filteredItems().forEach(it => {
+        const btn = document.createElement("button");
+        btn.className = "item-btn" + (it.code === state.currentCode ? " active" : "");
+        btn.onclick = () => selectItem(it.code);
+        const isFav = state.favs.has(it.code);
+        btn.innerHTML = `
+          <img class="item-thumb" src="${it.swatch}" alt="${it.code}" />
+          <div class="item-info">
+            <div class="item-code">${it.code === "original" ? "元画像 (Before)" : it.code}</div>
+            <div class="item-sub">${it.series}</div>
+          </div>
+          ${it.code === "original" ? "" : `<span class="star-btn ${isFav ? "fav" : ""}" title="お気に入り">${isFav ? "★" : "☆"}</span>`}
+        `;
+        const star = btn.querySelector(".star-btn");
+        if (star) star.onclick = (e) => toggleFav(it.code, e);
+        box.appendChild(btn);
+      });
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("galleryGrid");
+      grid.innerHTML = "";
+      filteredItems().forEach(it => {
+        const card = document.createElement("div");
+        card.className = "g-card" + (it.code === state.currentCode ? " active" : "");
+        card.onclick = () => { selectItem(it.code); setMode("single"); };
+        const isFav = state.favs.has(it.code);
+        card.innerHTML = `
+          <div class="g-thumb-wrap">
+            <img class="room" src="${it.img}" alt="${it.code}" loading="lazy" />
+            ${it.code === "original" ? "" : `<img class="g-swatch-inset" src="${it.swatch}" alt="${it.code} swatch" />`}
+          </div>
+          <div class="g-body">
+            <div>
+              <div class="g-title">${it.name}</div>
+              <div class="g-desc">${it.series} — ${it.note}</div>
+            </div>
+            ${it.code === "original" ? "" : `<button class="star-btn ${isFav ? "fav" : ""}" title="お気に入り">${isFav ? "★" : "☆"}</button>`}
+          </div>
+        `;
+        const star = card.querySelector(".star-btn");
+        if (star) star.onclick = (e) => toggleFav(it.code, e);
+        grid.appendChild(card);
+      });
+    }
+
+    function populateSelects() {
+      const ids = ["splitLeftSelect", "splitRightSelect", "sideLeftSelect", "sideRightSelect"];
+      ids.forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = "";
+        ITEMS.forEach(it => {
+          const opt = document.createElement("option");
+          opt.value = it.code;
+          opt.textContent = it.code === "original" ? "元画像 (Before)" : `${it.code} - ${it.series}`;
+          sel.appendChild(opt);
+        });
+      });
+      document.getElementById("splitLeftSelect").value = "20FL803";
+      document.getElementById("splitRightSelect").value = "20FL804";
+      document.getElementById("sideLeftSelect").value = "20FL803";
+      document.getElementById("sideRightSelect").value = "20FL804";
+      updateSplit();
+      updateSide();
+    }
+
+    function updateSplit() {
+      const l = getItem(document.getElementById("splitLeftSelect").value);
+      const r = getItem(document.getElementById("splitRightSelect").value);
+      document.getElementById("splitLeftImg").src = l.img;
+      document.getElementById("splitRightImg").src = r.img;
+      document.getElementById("splitLeftLabel").textContent = l.code === "original" ? "元画像 (Before)" : l.code;
+      document.getElementById("splitRightLabel").textContent = r.code === "original" ? "元画像 (Before)" : r.code;
+    }
+
+    function swapSplit() {
+      const l = document.getElementById("splitLeftSelect");
+      const r = document.getElementById("splitRightSelect");
+      const tmp = l.value;
+      l.value = r.value;
+      r.value = tmp;
+      updateSplit();
+    }
+
+    function updateSide() {
+      const l = getItem(document.getElementById("sideLeftSelect").value);
+      const r = getItem(document.getElementById("sideRightSelect").value);
+      document.getElementById("sideLeftImg").src = l.img;
+      document.getElementById("sideRightImg").src = r.img;
+      document.getElementById("sideLeftTitle").textContent = l.name;
+      document.getElementById("sideRightTitle").textContent = r.name;
+    }
+
+    // Split slider interaction
+    (function initSlider() {
+      const container = document.getElementById("splitContainer");
+      const topWrap = document.getElementById("splitTopWrap");
+      const divider = document.getElementById("splitDivider");
+      const handle = document.getElementById("splitHandle");
+      let dragging = false;
+
+      function move(clientX) {
+        const rect = container.getBoundingClientRect();
+        let pct = ((clientX - rect.left) / rect.width) * 100;
+        pct = Math.max(0, Math.min(100, pct));
+        topWrap.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+        divider.style.left = pct + "%";
+        handle.style.left = pct + "%";
+      }
+
+      container.addEventListener("mousedown", e => { dragging = true; move(e.clientX); });
+      window.addEventListener("mousemove", e => { if (dragging) move(e.clientX); });
+      window.addEventListener("mouseup", () => dragging = false);
+      container.addEventListener("touchstart", e => { dragging = true; move(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener("touchmove", e => { if (dragging) move(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener("touchend", () => dragging = false);
+    })();
+
+    // Keyboard shortcuts
+    window.addEventListener("keydown", e => {
+      if (state.mode !== "single") return;
+      if (e.key === "ArrowLeft") prevItem();
+      else if (e.key === "ArrowRight") nextItem();
+      else if (e.code === "Space" && !e.repeat) {
+        e.preventDefault();
+        showOriginalTemp(true);
+      }
+    });
+    window.addEventListener("keyup", e => {
+      if (state.mode === "single" && e.code === "Space") {
+        showOriginalTemp(false);
+      }
+    });
+
+    function renderAll() {
+      renderSingle();
+      renderList();
+      renderGrid();
+    }
+
+    populateSelects();
+    renderAll();
+  </script>
+</body>
+</html>
